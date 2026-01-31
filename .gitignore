@@ -1,0 +1,17 @@
+# Virtual environment
+.venv/
+venv/
+
+# Python cache
+__pycache__/
+*.pyc
+
+# Env files
+.env
+
+# Streamlit cache
+.streamlit/
+
+# OS
+.DS_Store
+ai-product-intelligence.code-workspace

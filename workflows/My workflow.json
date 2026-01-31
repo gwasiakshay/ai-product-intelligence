@@ -1,0 +1,282 @@
+{
+  "name": "My workflow",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "ai-analyze",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        0,
+        0
+      ],
+      "id": "8d2d6959-8196-420e-9f06-e1e92ed60afb",
+      "name": "Webhook",
+      "webhookId": "37e741f6-ff8d-4f37-b64e-bee663d2f70b"
+    },
+    {
+      "parameters": {
+        "mode": "expression",
+        "numberOutputs": 3,
+        "output": "={{ \n  $json.final_action === \"urgent_review\" ? 0 :\n  $json.final_action === \"log\" ? 1 :\n  2\n}}\n"
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.4,
+      "position": [
+        416,
+        0
+      ],
+      "id": "40515d4c-bb8a-46fd-a23a-7115722cf67b",
+      "name": "Switch"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "sendHeaders": true,
+        "specifyHeaders": "json",
+        "jsonHeaders": "{\n  \"Content-Type\": \"application/json\"\n}\n",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"text\": \"🚨 *Urgent Product Issue Detected*\\n\\n*Category:* {{ $json.category }}\\n*Sentiment:* {{ $json.sentiment }}\\n*Priority:* {{ $json.priority }}\\n\\n*Suggested Action:* {{ $('Webhook').item.json.body.analysis.suggested_action }}\\n\\n*Confidence:* {{ $json.confidence }}\"\n}\n",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        560,
+        -144
+      ],
+      "id": "741a3160-fb9e-498d-be3f-efcb98c49985",
+      "name": "Slack Alert"
+    },
+    {
+      "parameters": {
+        "operation": "appendOrUpdate",
+        "documentId": {
+          "__rl": true,
+          "value": "1-o7XZfkUHDl7VVJXmZkN_6OHjRR3NBGM8_7jHUM48PY",
+          "mode": "list",
+          "cachedResultName": "AI Product Intelligence Logs",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1-o7XZfkUHDl7VVJXmZkN_6OHjRR3NBGM8_7jHUM48PY/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1-o7XZfkUHDl7VVJXmZkN_6OHjRR3NBGM8_7jHUM48PY/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "timestamp": "={{ $now }}",
+            "text": "={{$json.analysis.text}}",
+            "category": "={{$json.category}}",
+            "action": "={{ $('Webhook').item.json.body.analysis.suggested_action }}",
+            "sentiment": "={{$json.sentiment}}",
+            "priority": "={{$json.priority}}",
+            "confidence": "={{$json.confidence}}"
+          },
+          "matchingColumns": [
+            "timestamp"
+          ],
+          "schema": [
+            {
+              "id": "timestamp",
+              "displayName": "timestamp",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "text",
+              "displayName": "text",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "category",
+              "displayName": "category",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "sentiment",
+              "displayName": "sentiment",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "priority",
+              "displayName": "priority",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "action",
+              "displayName": "action",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "confidence",
+              "displayName": "confidence",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        624,
+        0
+      ],
+      "id": "359adfdb-c46d-4d75-a24d-26b3e93dcbf0",
+      "name": "Append or update row in sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "HUakYfMsS4UiqTHi",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "f9cf3e55-d466-498a-a51a-e2871faecdf4",
+              "name": "category",
+              "value": "={{ $json.body.analysis.category }}",
+              "type": "string"
+            },
+            {
+              "id": "1f3786ba-99a5-4867-9fcf-63ed2edfa615",
+              "name": "sentiment",
+              "value": "={{ $json.body.analysis.sentiment }}",
+              "type": "string"
+            },
+            {
+              "id": "80d7eb17-5606-44b8-b431-e22e0e92a46c",
+              "name": "priority",
+              "value": "={{ $json.body.analysis.priority }}",
+              "type": "string"
+            },
+            {
+              "id": "75ccbbac-8674-439b-b1e4-f530563ecdfb",
+              "name": "action",
+              "value": "={{ $json.body.analysis.suggested_action }}",
+              "type": "string"
+            },
+            {
+              "id": "6de289ae-35ef-43c7-bebb-a50be5926340",
+              "name": "final_action",
+              "value": "={{ $json.body.decision.final_action }}",
+              "type": "string"
+            },
+            {
+              "id": "397b52e0-8085-48b9-806b-2c8a6a0da9e4",
+              "name": "confidence",
+              "value": "={{ $json.body.decision.confidence }}",
+              "type": "number"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        208,
+        0
+      ],
+      "id": "a08d7c7f-6300-48d2-8f82-24141444bbdc",
+      "name": "Normalize Payload"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Normalize Payload",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Switch": {
+      "main": [
+        [
+          {
+            "node": "Slack Alert",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Append or update row in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Normalize Payload": {
+      "main": [
+        [
+          {
+            "node": "Switch",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "availableInMCP": false
+  },
+  "versionId": "89ed6ebb-48bc-449e-a641-d3e7f5d887ec",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "05b54351dc93b0fbc57c8c2740758647288de9a9b3d38c48d418b58110e509a7"
+  },
+  "id": "9pJQNbUXHwQ4QQl2cLKCn",
+  "tags": []
+}
